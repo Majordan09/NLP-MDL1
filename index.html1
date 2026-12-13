@@ -1,0 +1,1111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ipil Weather & Air Quality Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f1f5fb;
+    color: #182b49;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px 25px;
+}
+
+/* HEADER */
+
+.hero {
+    background: linear-gradient(120deg, #102e65, #1768b9, #37a2d5);
+    border-radius: 24px;
+    padding: 38px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 30px rgba(24,91,160,.18);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.09);
+    right: -70px;
+    top: -120px;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.07);
+    right: 150px;
+    bottom: -130px;
+}
+
+.top-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    opacity: .8;
+    margin-bottom: 15px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.hero h1 {
+    font-size: clamp(25px, 4vw, 38px);
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    font-size: 14px;
+    opacity: .85;
+    line-height: 1.7;
+}
+
+.location {
+    margin-top: 18px;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    background: rgba(255,255,255,.14);
+    padding: 10px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.hero-icon {
+    font-size: 82px;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.12));
+}
+
+/* SELECTOR */
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.section-subtitle {
+    color: #8190a6;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    padding: 9px 14px;
+    border: 1px solid #e5ebf3;
+    border-radius: 12px;
+}
+
+.selector label {
+    font-size: 12px;
+    color: #71819a;
+    font-weight: 600;
+}
+
+select {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1768b9;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* STATUS */
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #71819a;
+    margin-bottom: 18px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    background: #18b981;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px #d9f7eb;
+}
+
+/* SUMMARY CARDS */
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e8edf5;
+    padding: 23px;
+    border-radius: 18px;
+    box-shadow: 0 5px 18px rgba(31,55,90,.04);
+    transition: .25s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(31,55,90,.09);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.card-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    border-radius: 13px;
+}
+
+.blue { background: #e8f1ff; }
+.orange { background: #fff1df; }
+.green { background: #e3f8ef; }
+
+.card-label {
+    color: #8491a6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .6px;
+}
+
+.card-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #1b3152;
+}
+
+.card-unit {
+    font-size: 13px;
+    color: #8491a6;
+    font-weight: 500;
+}
+
+.card-description {
+    font-size: 11px;
+    color: #9aa5b5;
+    margin-top: 9px;
+}
+
+/* CHART SECTION */
+
+.chart-heading {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.chart-description {
+    font-size: 12px;
+    color: #8996aa;
+    margin-bottom: 20px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.chart-card {
+    background: white;
+    border: 1px solid #e7edf5;
+    border-radius: 19px;
+    padding: 23px;
+    box-shadow: 0 5px 18px rgba(31,55,90,.04);
+    min-width: 0;
+    transition: .25s;
+}
+
+.chart-card:hover {
+    box-shadow: 0 12px 25px rgba(31,55,90,.08);
+}
+
+.chart-card.wide {
+    grid-column: 1 / -1;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.chart-header h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.chart-header p {
+    font-size: 11px;
+    color: #98a3b3;
+}
+
+.chart-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+    background: #edf4ff;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.chart-area {
+    position: relative;
+    height: 290px;
+}
+
+.wide .chart-area {
+    height: 320px;
+}
+
+/* API ERROR */
+
+.error {
+    display: none;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    color: #a33d3d;
+    background: #fff0f0;
+    border: 1px solid #ffd4d4;
+    font-size: 13px;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    padding: 25px 10px;
+    margin-top: 30px;
+    border-top: 1px solid #e2e9f2;
+    color: #8996aa;
+    font-size: 11px;
+    line-height: 2;
+}
+
+.footer strong {
+    color: #1768b9;
+}
+
+a {
+    color: #1768b9;
+    text-decoration: none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 750px) {
+    .summary {
+        grid-template-columns: 1fr;
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card.wide {
+        grid-column: auto;
+    }
+
+    .hero {
+        padding: 27px 23px;
+    }
+
+    .hero-icon {
+        font-size: 55px;
+    }
+
+    .container {
+        padding: 18px 13px;
+    }
+
+    .chart-area,
+    .wide .chart-area {
+        height: 260px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HERO HEADER -->
+
+    <header class="hero">
+
+        <div class="top-label">
+            WEATHER MONITORING SYSTEM
+        </div>
+
+        <div class="hero-content">
+
+            <div>
+                <h1>Weather & Air Quality</h1>
+
+                <p>
+                    Stay informed. Stay prepared.<br>
+                    Monitor weather and air-quality forecasts
+                    in your community.
+                </p>
+
+                <div class="location">
+                    📍 Ipil, Zamboanga Sibugay, Philippines
+                </div>
+            </div>
+
+            <div class="hero-icon">
+                🌤️
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- SECTION TITLE -->
+
+    <div class="toolbar">
+
+        <div>
+            <div class="section-title">
+                Weather Overview
+            </div>
+
+            <div class="section-subtitle">
+                Current forecast indicators and air quality information
+            </div>
+        </div>
+
+        <div class="selector">
+
+            <label for="days">Forecast:</label>
+
+            <select id="days">
+                <option value="1">24 Hours</option>
+                <option value="3" selected>3 Days</option>
+                <option value="5">5 Days</option>
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- STATUS -->
+
+    <div class="status">
+        <span class="status-dot"></span>
+        <span id="statusText">Connecting to weather services...</span>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="summary">
+
+        <div class="card">
+
+            <div class="card-top">
+                <span class="card-label">TEMPERATURE</span>
+                <div class="card-icon blue">🌡️</div>
+            </div>
+
+            <div>
+                <span class="card-value" id="temperature">--</span>
+                <span class="card-unit">°C</span>
+            </div>
+
+            <div class="card-description">
+                Forecast temperature
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-top">
+                <span class="card-label">RAIN PROBABILITY</span>
+                <div class="card-icon orange">🌧️</div>
+            </div>
+
+            <div>
+                <span class="card-value" id="rainChance">--</span>
+                <span class="card-unit">%</span>
+            </div>
+
+            <div class="card-description">
+                Chance of precipitation
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-top">
+                <span class="card-label">AIR QUALITY INDEX</span>
+                <div class="card-icon green">🍃</div>
+            </div>
+
+            <div>
+                <span class="card-value" id="aqi">--</span>
+                <span class="card-unit">AQI</span>
+            </div>
+
+            <div class="card-description" id="aqiNote">
+                US Air Quality Index forecast
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CHARTS -->
+
+    <div class="chart-heading">
+        Data Visualization
+    </div>
+
+    <div class="chart-description">
+        Explore weather patterns and air-quality trends through interactive charts.
+    </div>
+
+
+    <section class="charts-grid">
+
+        <!-- CHART 1 -->
+
+        <div class="chart-card wide">
+
+            <div class="chart-header">
+
+                <div>
+                    <h3>🌡️ Temperature & Rain Probability</h3>
+
+                    <p>
+                        Hourly weather forecast and precipitation chance
+                    </p>
+                </div>
+
+                <div class="chart-icon">📊</div>
+
+            </div>
+
+            <div class="chart-area">
+                <canvas id="weatherChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- CHART 2 -->
+
+        <div class="chart-card">
+
+            <div class="chart-header">
+
+                <div>
+                    <h3>🍃 Particulate Matter</h3>
+
+                    <p>
+                        PM2.5 and PM10 concentration levels
+                    </p>
+                </div>
+
+                <div class="chart-icon">🌿</div>
+
+            </div>
+
+            <div class="chart-area">
+                <canvas id="particleChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- CHART 3 -->
+
+        <div class="chart-card">
+
+            <div class="chart-header">
+
+                <div>
+                    <h3>💨 Air Quality Index</h3>
+
+                    <p>
+                        Hourly US AQI forecast
+                    </p>
+                </div>
+
+                <div class="chart-icon">📈</div>
+
+            </div>
+
+            <div class="chart-area">
+                <canvas id="aqiChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <strong>IPIL WEATHER & AIR QUALITY DASHBOARD</strong>
+
+        <br>
+
+        Data provided by
+        <a href="https://open-meteo.com/" target="_blank">
+            Open-Meteo Weather API
+        </a>
+        and
+        <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank">
+            Air Quality API
+        </a>.
+
+        <br>
+
+        Academic Project • Ipil, Zamboanga Sibugay
+
+    </footer>
+
+</div>
+
+
+<script>
+
+// LOCATION
+
+const LATITUDE = 7.78;
+const LONGITUDE = 122.58;
+const TIMEZONE = "Asia/Manila";
+
+const chartInstances = {};
+
+const daysSelect = document.getElementById("days");
+const statusText = document.getElementById("statusText");
+const errorBox = document.getElementById("errorBox");
+
+
+// API URL GENERATOR
+
+function makeApiUrls(days) {
+
+    const weatherParams = new URLSearchParams({
+        latitude: LATITUDE,
+        longitude: LONGITUDE,
+        hourly: "temperature_2m,precipitation_probability",
+        forecast_days: days,
+        timezone: TIMEZONE
+    });
+
+    const airParams = new URLSearchParams({
+        latitude: LATITUDE,
+        longitude: LONGITUDE,
+        hourly: "pm2_5,pm10,us_aqi",
+        forecast_days: days,
+        timezone: TIMEZONE
+    });
+
+    return {
+        weather:
+        `https://api.open-meteo.com/v1/forecast?${weatherParams}`,
+
+        air:
+        `https://air-quality-api.open-meteo.com/v1/air-quality?${airParams}`
+    };
+}
+
+
+// FETCH API
+
+async function getJson(url) {
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+        throw new Error(data.reason || "API error");
+    }
+
+    return data;
+}
+
+
+// FORMAT TIME
+
+function shortLabel(time) {
+
+    const date = new Date(time);
+
+    return date.toLocaleString("en-PH", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        hour12: true,
+        timeZone: TIMEZONE
+    });
+}
+
+
+// DESTROY OLD CHARTS
+
+function destroyCharts() {
+
+    Object.values(chartInstances).forEach(chart => {
+        chart.destroy();
+    });
+
+    Object.keys(chartInstances).forEach(key => {
+        delete chartInstances[key];
+    });
+}
+
+
+// COMMON OPTIONS
+
+function baseOptions(title, zero = false) {
+
+    return {
+
+        responsive: true,
+        maintainAspectRatio: false,
+
+        interaction: {
+            mode: "index",
+            intersect: false
+        },
+
+        plugins: {
+
+            legend: {
+                position: "bottom",
+
+                labels: {
+                    usePointStyle: true,
+                    boxWidth: 8,
+                    padding: 18,
+                    color: "#64748b",
+                    font: {
+                        family: "Inter",
+                        size: 11
+                    }
+                }
+            },
+
+            tooltip: {
+                backgroundColor: "#142d50",
+                padding: 12,
+                cornerRadius: 9
+            }
+        },
+
+        scales: {
+
+            x: {
+                ticks: {
+                    color: "#8b9ab0",
+                    maxTicksLimit: 8,
+                    maxRotation: 0
+                },
+
+                grid: {
+                    display: false
+                },
+
+                title: {
+                    display: true,
+                    text: "Date and Time",
+                    color: "#8795aa"
+                }
+            },
+
+            y: {
+                beginAtZero: zero,
+
+                ticks: {
+                    color: "#8b9ab0"
+                },
+
+                grid: {
+                    color: "#edf1f7"
+                },
+
+                title: {
+                    display: true,
+                    text: title,
+                    color: "#8795aa"
+                }
+            }
+        }
+    };
+}
+
+
+// CREATE CHART
+
+function createChart(id, config) {
+
+    chartInstances[id] = new Chart(
+        document.getElementById(id),
+        config
+    );
+}
+
+
+// DRAW ALL CHARTS
+
+function drawCharts(weather, air, days) {
+
+    destroyCharts();
+
+    const weatherTimes = weather.hourly.time;
+
+    const airLookup = new Map(
+        air.hourly.time.map((time, index) => [time, index])
+    );
+
+    const times = weatherTimes.slice(0, Number(days) * 24);
+
+    const labels = times.map(shortLabel);
+
+    const temperature = times.map(
+        (_, i) => weather.hourly.temperature_2m[i] ?? null
+    );
+
+    const rain = times.map(
+        (_, i) => weather.hourly.precipitation_probability[i] ?? null
+    );
+
+    const pm25 = times.map(time => {
+        const i = airLookup.get(time);
+        return i === undefined ? null : air.hourly.pm2_5[i] ?? null;
+    });
+
+    const pm10 = times.map(time => {
+        const i = airLookup.get(time);
+        return i === undefined ? null : air.hourly.pm10[i] ?? null;
+    });
+
+    const aqi = times.map(time => {
+        const i = airLookup.get(time);
+        return i === undefined ? null : air.hourly.us_aqi[i] ?? null;
+    });
+
+
+    // CHART 1
+
+    const weatherOptions = baseOptions("Temperature (°C)");
+
+    weatherOptions.scales.y1 = {
+        position: "right",
+        min: 0,
+        max: 100,
+
+        grid: {
+            drawOnChartArea: false
+        },
+
+        ticks: {
+            color: "#8b9ab0"
+        },
+
+        title: {
+            display: true,
+            text: "Rain Probability (%)"
+        }
+    };
+
+    createChart("weatherChart", {
+
+        type: "bar",
+
+        data: {
+            labels,
+
+            datasets: [
+
+                {
+                    type: "line",
+                    label: "Temperature (°C)",
+                    data: temperature,
+
+                    borderColor: "#2879df",
+                    backgroundColor: "#2879df",
+
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    tension: .35,
+
+                    yAxisID: "y"
+                },
+
+                {
+                    type: "bar",
+                    label: "Rain Probability (%)",
+                    data: rain,
+
+                    backgroundColor: "rgba(41,175,203,.25)",
+                    borderColor: "#29afcb",
+
+                    borderRadius: 4,
+                    yAxisID: "y1"
+                }
+
+            ]
+        },
+
+        options: weatherOptions
+    });
+
+
+    // CHART 2
+
+    createChart("particleChart", {
+
+        type: "line",
+
+        data: {
+            labels,
+
+            datasets: [
+
+                {
+                    label: "PM2.5 (μg/m³)",
+                    data: pm25,
+
+                    borderColor: "#2879df",
+                    backgroundColor: "rgba(40,121,223,.10)",
+
+                    fill: true,
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    tension: .35,
+                    spanGaps: true
+                },
+
+                {
+                    label: "PM10 (μg/m³)",
+                    data: pm10,
+
+                    borderColor: "#f0a13a",
+                    backgroundColor: "rgba(240,161,58,.10)",
+
+                    fill: true,
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    tension: .35,
+                    spanGaps: true
+                }
+
+            ]
+        },
+
+        options: baseOptions("Concentration (μg/m³)", true)
+    });
+
+
+    // CHART 3
+
+    createChart("aqiChart", {
+
+        type: "line",
+
+        data: {
+            labels,
+
+            datasets: [
+
+                {
+                    label: "US AQI",
+                    data: aqi,
+
+                    borderColor: "#16a77b",
+                    backgroundColor: "rgba(22,167,123,.13)",
+
+                    fill: true,
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    tension: .35,
+                    spanGaps: true
+                }
+
+            ]
+        },
+
+        options: baseOptions("US AQI (Index Points)", true)
+    });
+
+
+    // SUMMARY CARDS
+
+    document.getElementById("temperature").textContent =
+        temperature.find(v => v !== null) ?? "--";
+
+    document.getElementById("rainChance").textContent =
+        rain.find(v => v !== null) ?? "--";
+
+    const firstAqi = aqi.find(v => v !== null && v !== undefined);
+
+    document.getElementById("aqi").textContent =
+        firstAqi ?? "--";
+
+    let note = "No AQI data available";
+
+    if (firstAqi !== undefined) {
+
+        if (firstAqi <= 50) note = "Good air quality range";
+        else if (firstAqi <= 100) note = "Moderate air quality range";
+        else if (firstAqi <= 150) note = "Unhealthy for sensitive groups";
+        else if (firstAqi <= 200) note = "Unhealthy air quality range";
+        else if (firstAqi <= 300) note = "Very unhealthy range";
+        else note = "Hazardous air quality range";
+    }
+
+    document.getElementById("aqiNote").textContent = note;
+
+}
+
+
+// LOAD DATA
+
+async function loadDashboard() {
+
+    const days = daysSelect.value;
+
+    errorBox.style.display = "none";
+
+    statusText.textContent = "Loading data from both APIs...";
+
+    try {
+
+        const urls = makeApiUrls(days);
+
+        const [weather, air] = await Promise.all([
+
+            getJson(urls.weather),
+            getJson(urls.air)
+
+        ]);
+
+        if (!weather.hourly || !air.hourly) {
+            throw new Error("Missing hourly data from API.");
+        }
+
+        drawCharts(weather, air, days);
+
+        statusText.textContent =
+            `Data successfully loaded • ${days} day(s) forecast`;
+
+    }
+
+    catch(error) {
+
+        destroyCharts();
+
+        errorBox.textContent =
+            "Unable to retrieve data. Please check your internet connection and try again. " + error.message;
+
+        errorBox.style.display = "block";
+
+        statusText.textContent = "Unable to load API data.";
+
+        document.getElementById("temperature").textContent = "--";
+        document.getElementById("rainChance").textContent = "--";
+        document.getElementById("aqi").textContent = "--";
+
+    }
+
+}
+
+
+// INTERACTIVE SELECTOR
+
+daysSelect.addEventListener("change", loadDashboard);
+
+
+// INITIAL LOAD
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
